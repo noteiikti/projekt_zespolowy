@@ -44,3 +44,17 @@ model Route {
   mapId String?
   map   Map?    @relation(fields: [mapId], references: [id], onDelete: SetNull)
 }
+
+model Place {
+  id           String   @id @default(uuid())
+  name         String
+  category     String
+  tags         String?
+  description  String?
+  address      String?
+  openingHours String?
+  photoUrl     String?
+  lat          Float
+  lng          Float
+  createdAt    DateTime @default(now())
+}

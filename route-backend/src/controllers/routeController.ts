@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import { optimizeRoute, Point } from '../services/routeOptimizer';
 
 const prisma = new PrismaClient();
@@ -86,5 +86,40 @@ export async function getRouteHandler(req: Request, res: Response) {
   } catch (error) {
     console.error('Błąd wczytywania trasy:', error);
     return res.status(500).json({ error: 'Wewnętrzny błąd serwera' });
+  }
+}
+
+export async function getPlacesHandler(req: Request, res: Response) {
+  try {
+    const category = typeof req.query.category === 'string' ? req.query.category.trim() : undefined;
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : undefined;
+
+    const where: Prisma.PlaceWhereInput = {};
+
+    if (category && category !== 'all') {
+      where.category = category;
+    }
+
+    if (q) {
+      where.OR = [
+        { name: { contains: q, mode: 'insensitive' } },
+        { description: { contains: q, mode: 'insensitive' } },
+        { address: { contains: q, mode: 'insensitive' } },
+        { tags: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+
+    const places = await prisma.place.findMany({
+      where,
+      orderBy: { name: 'asc' },
+    });
+
+    return res.json({
+      success: true,
+      places,
+    });
+  } catch (error) {
+    console.error('Ошибка при получении мест:', error);
+    return res.status(500).json({ error: 'Внутренняя ошибка сервера' });
   }
 }
