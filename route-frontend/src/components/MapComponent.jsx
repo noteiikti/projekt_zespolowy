@@ -21,6 +21,20 @@ function PopupCloser() {
   return null;
 }
 
+function MapResizeWatcher() {
+  const map = useMap();
+  useEffect(() => {
+    const container = map.getContainer();
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+}
+
 function ActiveLocationCenter({ activeLocationId, routePoints }) {
   const map = useMap();
   const routePointsRef = useRef(routePoints);
@@ -69,7 +83,18 @@ function LocateControl({ isDarkMode }) {
 
   return (
     <>
-      <button onClick={() => position ? map.flyTo(position, 15) : map.locate()} style={{ position: 'absolute', top: '80px', left: '10px', zIndex: 1000, backgroundColor: isDarkMode ? '#2d2d2d' : 'white', color: isDarkMode ? '#e0e0e0' : 'black', border: `2px solid ${isDarkMode ? '#444' : 'rgba(0,0,0,0.2)'}`, borderRadius: '4px', width: '34px', height: '34px', cursor: 'pointer', display: 'flex', justifyContent: 'center', alignItems: 'center', fontSize: '18px', boxShadow: '0 1px 5px rgba(0,0,0,0.65)' }}>📍</button>
+      <button
+        className="locate-me-btn"
+        title="Moja lokalizacja"
+        onClick={() => (position ? map.flyTo(position, 15) : map.locate())}
+        style={{
+          backgroundColor: isDarkMode ? '#2d2d2d' : 'white',
+          color: isDarkMode ? '#e0e0e0' : 'black',
+          border: `2px solid ${isDarkMode ? '#444' : 'rgba(0,0,0,0.2)'}`,
+        }}
+      >
+        📍
+      </button>
       {position && <Marker position={position} icon={userIcon}><Popup autoPan={false}>Jesteś tutaj!</Popup></Marker>}
     </>
   );
@@ -130,7 +155,7 @@ function RoutingMachine({ routePoints, isDarkMode, onMapRouteUpdate, setActiveLo
         div.innerHTML = `
           <div style="text-align:center;">
             <div style="font-weight:bold; margin-bottom:8px; font-size:14px;">${title}</div>
-            <button class="remove-btn" style="background:#ff4d4d; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer;">Usuń z mapy</button>
+            <button class="remove-btn" style="background:#ff4d4d; color:white; border:none; min-height:40px; padding:8px 14px; border-radius:6px; cursor:pointer; font-weight:600;">Usuń z mapy</button>
           </div>
         `;
         div.querySelector('.remove-btn').addEventListener('click', () => {
@@ -253,9 +278,13 @@ export default function MapComponent({ routePoints, isDarkMode, isSelectingOnMap
       </style>
       
       <MapContainer center={centerPosition} zoom={13} doubleClickZoom={false} style={{ height: "100%", width: "100%" }}>
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; OpenStreetMap' />
+        <TileLayer
+  url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+/>
         
         <PopupCloser />
+        <MapResizeWatcher />
         <ActiveLocationCenter activeLocationId={activeLocationId} routePoints={routePoints} />
         <LocateControl isDarkMode={isDarkMode} />
         <MapInteraction 

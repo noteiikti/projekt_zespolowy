@@ -35,6 +35,8 @@ model Map {
 model Route {
   id          String   @id @default(uuid())
   name        String
+  description String?
+  isPublic    Boolean  @default(false)
   pathData    String?  
   createdAt   DateTime @default(now())
 
