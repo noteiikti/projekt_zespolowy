@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
 import {
   calculateRouteHandler,
   saveRouteHandler,
@@ -16,6 +17,7 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
+app.use('/images', express.static(path.resolve(process.cwd(), 'public/images')));
 
 app.post('/api/optimize-route', calculateRouteHandler);
 
