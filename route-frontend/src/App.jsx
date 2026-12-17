@@ -8,7 +8,7 @@ import MyRoutesPanel from './components/MyRoutesPanel';
 import DiscoverPanel from './components/DiscoverPanel';
 import { auth, googleProvider } from './firebase';
 
-const API_BASE_URL = 'https://6m1l16l0-5000.euw.devtunnels.ms';
+const API_BASE_URL = 'https://localhost:5000';
 const DEFAULT_ROUTE_NAME = 'Moja trasa po Łodzi';
 
 const TABS = [
